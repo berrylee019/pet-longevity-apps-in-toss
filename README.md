@@ -67,16 +67,28 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 
 ## 인앱 광고 (`Ads` 도메인)
 
-| 구분 | 환경변수 | 기본값(공식 테스트 ID) |
+| 구분 | 환경변수 | 기본값(콘솔 발급 live ID) |
 | --- | --- | --- |
-| 배너(리스트형) | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait-ad-test-banner-id` |
-| 전면형 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait-ad-test-interstitial-id` |
+| 배너(문자) 광고 1차 | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait.v2.live.a6b15f02348d46fd` |
+| 전면형1 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait.v2.live.5b7e9f15c0634bea` |
 
 - **배너**: 하단 고정, 폭 100%·높이 102px, SafeArea 바로 위. `1003`(재고 없음)·`1005`(제한 지면)·초기화 실패·10초 무응답이면 영역을 `display: none`으로 숨겨 빈 공간이 남지 않아요.
 - **전면형**: **페이월을 결제 없이 닫았을 때**만 시도해요. 앱 진입 직후·결제 진행 중에는 띄우지 않고, 최소 간격 3분(`INTERSTITIAL_COOLDOWN_MS`), `1005`를 받으면 그 세션에서는 다시 요청하지 않아요.
 - `TossAds`·`GoogleAdMob`·함수형 `loadFullScreenAd`/`showFullScreenAd`(deprecated)는 쓰지 않아요.
 
 실제 광고 그룹 ID를 발급받으면 `.env.local`에 환경변수를 넣고 다시 빌드하거나 `src/config/ads.ts` 기본값만 바꾸면 돼요.
+지금은 위 표의 live ID가 `src/config/ads.ts` 기본값으로 들어 있어요. 출시 번들에는 `ait-ad-test-*` 문자열이 없어요(테스트로 확인).
+
+### 광고 사전 안내 (심사 요구 사항)
+
+전면 광고가 사용자가 예상하기 어려운 시점에 나오면 흐름이 끊겨서 심사에서 반려될 수 있어요(예: `global-ai-call` 반려 사유 "유저가 예상하기 어려운 시점에 광고가 노출돼요").
+그래서 광고가 나올 수 있는 지점 **바로 앞 화면에 미리 안내해요.**
+
+- 결제 바텀시트 `닫기` 버튼 바로 위에 `광고 안내 · 결제 없이 닫으면 짧은 광고가 표시될 수 있어요.` 안내 줄
+- 바텀시트 배경을 눌러 닫는 경우에도 같은 전면 광고가 나오므로 "결제 없이 닫으면"으로 적었어요
+- 문구는 "표시될 수 있어요"로 적어, 3분 쿨다운으로 광고가 건너뛰어지는 경우에도 틀린 안내가 되지 않게 했어요
+- 결제·지급 확인·광고 노출 조건(닫은 직후 1회, 3분 쿨다운)은 그대로예요
+
 **테스트 ID가 아닌 실제 ID로는 테스트하지 마세요** (광고 운영 정책 위반으로 제재될 수 있어요).
 
 ## 설정 파일
@@ -95,10 +107,13 @@ webBundleDir: 'dist'
 
 ```bash
 npm run typecheck   # 통과
+npm test            # 14개 통과 (광고 그룹 ID live 값·테스트 ID 0건 포함)
 npm run build       # vite build + ait build 통과
-# ● deploymentId: 01a26966-cbf7-742a-8dee-82d59dbe1a29
+# ● deploymentId: 01a26a35-cf16-774b-a624-f7c53f23174f
 # ◆ pet-longevity-ai.ait 생성
 ```
+
+`.ait` 내부(`sources/assets/*.js`)에서 확인: `ait.v2.live.a6b15f02348d46fd` 1회, `ait.v2.live.5b7e9f15c0634bea` 1회, `ait-ad-test` 0회.
 
 ## 출시 전에 확인할 것
 

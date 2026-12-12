@@ -63,6 +63,16 @@ export function PaywallSheet({ open, busySku, notice, onClose, onSelect }: Paywa
           충전한 분석 횟수는 이 기기에 저장돼요.
         </p>
 
+        {/*
+         * 광고 사전 안내 (앱인토스 심사 요구 사항)
+         * 결제 없이 닫으면 전면 광고가 나올 수 있어요. 사용자가 누르기 전에 알 수 있도록
+         * 닫기 버튼 바로 위에 미리 적어 둬요. (3분 쿨다운으로 건너뛰는 경우도 있어 "표시될 수 있어요"로 적어요.)
+         */}
+        <p className="sheet-ad-notice">
+          <span className="sheet-ad-badge">광고 안내</span>
+          결제 없이 닫으면 짧은 광고가 표시될 수 있어요.
+        </p>
+
         <button type="button" className="sheet-close" disabled={busy} onClick={onClose}>
           닫기
         </button>

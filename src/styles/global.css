@@ -267,6 +267,31 @@ button {
   font-weight: 600;
 }
 
+/* 닫기 버튼 바로 위 전면 광고 사전 안내 (심사 요구 사항) */
+.sheet-ad-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-sub);
+  text-align: center;
+}
+
+.sheet-ad-badge {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(49, 130, 246, 0.1);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .sheet-close:disabled {
   opacity: 0.5;
   cursor: default;

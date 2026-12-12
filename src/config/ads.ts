@@ -1,13 +1,13 @@
 /**
  * 앱인토스 인앱 광고 설정 (광고 그룹 ID를 관리하는 단일 지점)
  *
- * - 콘솔에서 실제 광고 그룹 ID를 발급받기 전까지는 앱인토스 공식 테스트 ID를 기본값으로 써요.
- *   배너(리스트형): ait-ad-test-banner-id
- *   전면형: ait-ad-test-interstitial-id
- * - 실제 ID를 발급받으면 아래 두 방법 중 하나만 하면 돼요.
+ * - 앱인토스 콘솔에서 발급받은 실제(live) 광고 그룹 ID를 기본값으로 넣어 두었어요.
+ *   배너(문자) 광고 1차: ait.v2.live.a6b15f02348d46fd
+ *   전면형1: ait.v2.live.5b7e9f15c0634bea
+ * - 다른 지면·다른 앱 ID로 바꿔야 하면 아래 두 방법 중 하나만 하면 돼요.
  *   1) Vite 환경변수: .env.local 같은 파일에 VITE_TOSS_BANNER_AD_GROUP_ID / VITE_TOSS_INTERSTITIAL_AD_GROUP_ID를 넣고 다시 빌드
  *   2) 이 파일의 기본값 문자열을 실제 ID로 교체
- * - 테스트 ID가 아닌 실제 ID로는 테스트하지 마세요. (광고 운영 정책 위반으로 제재될 수 있어요)
+ * - 콘솔에 등록되지 않은 테스트 ID(ait-ad-test-*)는 출시 번들에 남기지 마세요. (심사에서 반려될 수 있어요)
  */
 
 function readEnv(value: unknown): string | undefined {
@@ -16,9 +16,9 @@ function readEnv(value: unknown): string | undefined {
 
 export const AD_GROUP_IDS = {
   /** 리스트형 배너 광고 그룹 ID */
-  banner: readEnv(import.meta.env.VITE_TOSS_BANNER_AD_GROUP_ID) ?? 'ait-ad-test-banner-id',
-  /** 전면형 광고 그룹 ID */
-  interstitial: readEnv(import.meta.env.VITE_TOSS_INTERSTITIAL_AD_GROUP_ID) ?? 'ait-ad-test-interstitial-id',
+  banner: readEnv(import.meta.env.VITE_TOSS_BANNER_AD_GROUP_ID) ?? 'ait.v2.live.a6b15f02348d46fd',
+  /** 전면형 광고 그룹 ID (전면형1) */
+  interstitial: readEnv(import.meta.env.VITE_TOSS_INTERSTITIAL_AD_GROUP_ID) ?? 'ait.v2.live.5b7e9f15c0634bea',
 } as const;
 
 /** 전면 광고를 다시 노출하기까지의 최소 간격 (같은 사용자에게 너무 자주 노출하지 않도록) */
