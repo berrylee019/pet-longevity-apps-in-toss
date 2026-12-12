@@ -96,7 +96,7 @@ webBundleDir: 'dist'
 ```bash
 npm run typecheck   # 통과
 npm run build       # vite build + ait build 통과
-# ● deploymentId: 01a26965-00ac-7974-b96a-43e1ea438d11
+# ● deploymentId: 01a26966-cbf7-742a-8dee-82d59dbe1a29
 # ◆ pet-longevity-ai.ait 생성
 ```
 
