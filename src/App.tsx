@@ -66,12 +66,14 @@ export function App() {
       if (!data || typeof data !== 'object') return;
       if (data.type !== PAYWALL_MESSAGE_TYPE) return;
 
+      // 새 요청이면 이전 안내(취소·실패 문구)는 지우고 열어요.
+      clearNotice();
       setPaywallOpen(true);
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [clearNotice]);
 
   // 결제 안내는 3.5초 뒤 사라져요.
   useEffect(() => {
