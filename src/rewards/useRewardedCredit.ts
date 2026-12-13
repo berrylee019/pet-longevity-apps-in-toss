@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AD_GROUP_IDS, isRewardedAdConfigured, isRewardedAdTestBuild, REWARD_DAILY_LIMIT } from '../config/ads';
+import { AD_GROUP_IDS, isTestAdGroupId, REWARD_DAILY_LIMIT } from '../config/ads';
 import { useRewardedAd } from '../ads/useRewardedAd';
 import { claimRewardCredit, isRewardEndpointAvailable } from './rewardClient';
 import {
@@ -17,6 +17,8 @@ interface UseRewardedCreditOptions {
   /** 서버가 지급을 확인했을 때 (잔액이 바뀌었으니 화면을 새로 고쳐요) */
   onGranted: (balance?: number) => void;
   dailyLimit?: number;
+  /** 리워드 광고 그룹 ID (기본값: 콘솔에서 발급받아 설정에 넣은 값) */
+  adGroupId?: string;
 }
 
 export interface UseRewardedCreditResult {
@@ -52,6 +54,7 @@ export function useRewardedCredit({
   deviceId,
   onGranted,
   dailyLimit = REWARD_DAILY_LIMIT,
+  adGroupId = AD_GROUP_IDS.rewarded,
 }: UseRewardedCreditOptions): UseRewardedCreditResult {
   const [ledger, setLedger] = useState<RewardLedger>(() => readRewardLedger());
   const [busy, setBusy] = useState(false);
@@ -69,11 +72,11 @@ export function useRewardedCredit({
   }, []);
 
   const { available: adAvailable, show: showAd } = useRewardedAd({
-    adGroupId: AD_GROUP_IDS.rewarded,
+    adGroupId,
     onReward: handleReward,
   });
-  const configured = isRewardedAdConfigured();
-  const testBuild = isRewardedAdTestBuild();
+  const configured = adGroupId.trim().length > 0;
+  const testBuild = isTestAdGroupId(adGroupId);
 
   // 크레딧 서버가 /reward를 제공하는지 한 번 확인해요. (테스트 빌드는 버튼을 보여 주고 QR로 확인)
   useEffect(() => {

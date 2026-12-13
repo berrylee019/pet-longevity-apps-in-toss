@@ -157,9 +157,9 @@ webBundleDir: 'dist'
 
 ```bash
 npm run typecheck   # 통과
-npm test            # 47개 통과 (광고 그룹 ID·리워드 광고·보상 장부·지급 응답 해석·페이월 보상 카드)
+npm test            # 54개 통과 (광고 그룹 ID·리워드 광고·보상 장부·지급 응답 해석·보상 흐름·페이월 보상 카드)
 npm run build       # vite build + ait build 통과
-# ● deploymentId: 01a271b8-3229-75b9-ad82-c5e9e7ca743a
+# ● deploymentId: <빌드할 때마다 새로 발급>
 # ◆ pet-longevity-ai.ait 생성
 ```
 
