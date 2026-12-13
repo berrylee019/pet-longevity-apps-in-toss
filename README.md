@@ -71,13 +71,63 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 | --- | --- | --- |
 | 배너(문자) 광고 1차 | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait.v2.live.a6b15f02348d46fd` |
 | 전면형1 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait.v2.live.5b7e9f15c0634bea` |
+| 리워드(보상형) | `VITE_TOSS_REWARDED_AD_GROUP_ID` | (비어 있음 — 콘솔 발급 뒤 넣어요) |
 
 - **배너**: 하단 고정, 폭 100%·높이 102px, SafeArea 바로 위. `1003`(재고 없음)·`1005`(제한 지면)·초기화 실패·10초 무응답이면 영역을 `display: none`으로 숨겨 빈 공간이 남지 않아요.
 - **전면형**: **페이월을 결제 없이 닫았을 때**만 시도해요. 앱 진입 직후·결제 진행 중에는 띄우지 않고, 최소 간격 3분(`INTERSTITIAL_COOLDOWN_MS`), `1005`를 받으면 그 세션에서는 다시 요청하지 않아요.
+- **리워드형**: 아래 「리워드 광고」 참고.
 - `TossAds`·`GoogleAdMob`·함수형 `loadFullScreenAd`/`showFullScreenAd`(deprecated)는 쓰지 않아요.
 
 실제 광고 그룹 ID를 발급받으면 `.env.local`에 환경변수를 넣고 다시 빌드하거나 `src/config/ads.ts` 기본값만 바꾸면 돼요.
 지금은 위 표의 live ID가 `src/config/ads.ts` 기본값으로 들어 있어요. 출시 번들에는 `ait-ad-test-*` 문자열이 없어요(테스트로 확인).
+
+## 리워드(보상형) 광고 — "광고 보고 무료 상담 1회 더 받기"
+
+분석 크레딧이 0이 되어 페이월이 뜰 때, 페이월 맨 위에 광고 보상 카드를 보여 줘요.
+
+```
+[광고 안내] 광고 보고 무료 상담 1회 더 받기
+짧은 광고를 끝까지 보면 분석 1회가 추가돼요. (오늘 3회 가능)
+[ 광고 보고 1회 받기 ]
+```
+
+### 동작 (보상은 `userEarnedReward`에서만)
+
+1. 화면에 들어오면 리워드 광고를 미리 불러와요(`Ads.loadFullScreenAd`).
+2. 버튼을 누르면 `Ads.showFullScreenAd`로 띄우고, 끝까지 본 경우에만 오는 **`userEarnedReward`** 이벤트를 기다려요.
+   - `dismissed`만으로는 **지급하지 않아요**(앱인토스 규칙). 중간에 닫으면 "광고를 끝까지 봐야 보상을 받을 수 있어요."
+3. `userEarnedReward`를 받으면 크레딧 서버 `POST /reward` `{deviceId, rewardId, unitType, unitAmount}`로 지급을 청구해요.
+   - `rewardId`는 기기에서 만든 UUID로 **멱등** 처리해요(재시도해도 두 번 충전되지 않아요).
+   - 지급이 확인되면 iframe을 새로 띄워 Streamlit이 서버 잔액을 다시 읽게 해요 → "무료 상담 1회가 충전됐어요."
+   - 확인이 늦거나 네트워크 오류면 요청을 남겨 두고 12초 간격으로 최대 4번, 앱을 다시 열 때 한 번 더 확인해요.
+4. 하루 보상 상한은 3회(`REWARD_DAILY_LIMIT`)예요. 기기 `localStorage`에 남겨요.
+5. `1005`(제한 지면)를 받으면 그 세션에서는 카드를 숨기고, `1003`(재고 없음)이면 20초 뒤 다시 시도해요.
+   어떤 경우에도 분석·결제 흐름은 막지 않아요.
+
+### ⚠️ 지금 상태: 크레딧 서버에 `/reward`가 필요해요
+
+크레딧은 앱이 아니라 검증 서버가 관리해서, 서버가 지급해 주지 않으면 보상이 실제로 반영되지 않아요.
+현재 서버(`pet-longevity-verify.onrender.com`)에는 `/reward`가 **없어서**(`POST /reward` → 404),
+앱은 시작할 때 `/openapi.json`으로 지원 여부를 확인하고 **없으면 보상 카드를 숨겨요**.
+광고만 보고 아무것도 못 받는 일을 만들지 않기 위해서예요.
+
+- 계약과 예시 코드: [`docs/reward-endpoint.md`](docs/reward-endpoint.md)
+- 서버에 `/reward`를 배포하면 앱을 다시 빌드하지 않아도 카드가 자동으로 나타나요.
+
+### 테스트 (QR)
+
+리워드 광고는 테스트 광고 ID로만 확인해요. (실제 ID로 테스트하면 정책 위반이에요)
+
+```bash
+VITE_TOSS_REWARDED_AD_GROUP_ID=ait-ad-test-rewarded-id npm run build
+# → pet-longevity-ai.ait (테스트 번들) → 콘솔에 올려 QR로 확인
+```
+
+테스트 광고 ID는 `userEarnedReward.data.unitType/unitAmount`가 비어서 올 수 있어요.
+그래서 앱은 광고가 알려 준 수량과 무관하게 **항상 1회**로 청구해요.
+
+테스트 번들은 `downloads/pet-longevity-ai-reward-test.ait`로도 만들어 뒀어요. (출시용이 아니에요)
+출시 번들은 `npm run build`(환경변수 없이)로 다시 뽑고, `.ait` 안에 `ait-ad-test`가 0건인지 확인해요.
 
 ### 광고 사전 안내 (심사 요구 사항)
 
@@ -103,13 +153,13 @@ permissions: []
 webBundleDir: 'dist'
 ```
 
-## 빌드 결과 (2026-12-12)
+## 빌드 결과 (2026-12-14)
 
 ```bash
 npm run typecheck   # 통과
-npm test            # 14개 통과 (광고 그룹 ID live 값·테스트 ID 0건 포함)
+npm test            # 47개 통과 (광고 그룹 ID·리워드 광고·보상 장부·지급 응답 해석·페이월 보상 카드)
 npm run build       # vite build + ait build 통과
-# ● deploymentId: 01a26a35-cf16-774b-a624-f7c53f23174f
+# ● deploymentId: 01a271b8-3229-75b9-ad82-c5e9e7ca743a
 # ◆ pet-longevity-ai.ait 생성
 ```
 
@@ -126,14 +176,23 @@ npm run build       # vite build + ait build 통과
 
 ```
 src/
-  App.tsx                 # iframe + 배너 + 페이월 + 전면광고 오케스트레이션
+  App.tsx                 # iframe + 배너 + 페이월(+광고 보상 카드) + 전면광고 오케스트레이션
   components/
     StreamlitFrame.tsx    # Streamlit iframe (로딩·느린 경우 재시도 안내)
-    PaywallSheet.tsx      # 크레딧 충전 바텀시트
+    PaywallSheet.tsx      # 크레딧 충전 바텀시트 (+ 광고 보상 카드)
     AdBanner.tsx          # 하단 배너 슬롯
   iap/useCreditPurchase.ts# 인앱결제·검증·미지급 주문 처리 훅
-  ads/                    # 배너 초기화 관리, 전면광고 훅
-  config/                 # app(URL·키), products(SKU), ads(광고 그룹 ID)
+  ads/
+    useFullScreenAd.ts    # 전면 광고 훅
+    rewardedAdController.ts # 리워드 광고 상태 관리 (load→show, userEarnedReward 판정)
+    useRewardedAd.ts      # 리워드 광고 React 훅
+    bannerSdk.ts          # 배너 초기화
+  rewards/
+    useRewardedCredit.ts  # 광고 → 서버 지급 → 화면 새로고침 흐름
+    rewardClient.ts       # POST /reward, /openapi.json 지원 확인
+    rewardLedger.ts       # 하루 상한·확인 중 보상 장부(localStorage)
+  config/                 # app(URL·키), products(SKU), ads(광고 그룹 ID·리워드 상한)
   utils/                  # deviceId, verifyClient(/verify-order)
-tests/                    # 설정·검증 응답 해석 단위 테스트
+docs/reward-endpoint.md   # 크레딧 서버에 추가할 /reward 계약·예시 코드
+tests/                    # 설정·광고·리워드·검증 응답 해석·페이월 단위 테스트
 ```

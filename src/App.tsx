@@ -7,6 +7,7 @@ import { useFullScreenAd } from './ads/useFullScreenAd';
 import { AD_GROUP_IDS } from './config/ads';
 import { buildStreamlitUrl, PAYWALL_MESSAGE_TYPE, STREAMLIT_ORIGIN } from './config/app';
 import { useCreditPurchase } from './iap/useCreditPurchase';
+import { useRewardedCredit } from './rewards/useRewardedCredit';
 import { getOrCreateDeviceId } from './utils/deviceId';
 
 /** 결제 안내 토스트를 보여 주는 시간 */
@@ -29,6 +30,23 @@ export function App() {
   }, []);
 
   const { busySku, notice, clearNotice, purchase } = useCreditPurchase({ deviceId, onGranted: handleGranted });
+
+  /**
+   * 광고 보상: 광고를 끝까지 본 경우(userEarnedReward)에만 서버에 크레딧 지급을 청구하고,
+   * 지급이 확인되면 화면을 새로 띄워 Streamlit이 서버 잔액을 다시 읽게 해요.
+   */
+  const handleRewardGranted = useCallback((balance?: number) => {
+    setPaywallOpen(false);
+    setReloadToken(Date.now());
+    setToast(
+      typeof balance === 'number' && balance > 0
+        ? `무료 상담 1회가 충전됐어요. (남은 ${balance}회)`
+        : '무료 상담 1회가 충전됐어요.',
+    );
+  }, []);
+
+  const reward = useRewardedCredit({ deviceId, onGranted: handleRewardGranted });
+  const { notice: rewardNotice, clearNotice: clearRewardNotice } = reward;
 
   // 앱인토스 SafeArea(하단 홈 인디케이터)만큼 배너 아래 여백을 둬요.
   useEffect(() => {
@@ -68,12 +86,13 @@ export function App() {
 
       // 새 요청이면 이전 안내(취소·실패 문구)는 지우고 열어요.
       clearNotice();
+      clearRewardNotice();
       setPaywallOpen(true);
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [clearNotice]);
+  }, [clearNotice, clearRewardNotice]);
 
   // 결제 안내는 3.5초 뒤 사라져요.
   useEffect(() => {
@@ -87,14 +106,22 @@ export function App() {
     if (!paywallOpen && notice) setToast(notice);
   }, [notice, paywallOpen]);
 
+  // 광고 보상 안내(중간에 닫음·확인 중·실패)도 시트 밖에서는 토스트로 보여 줘요.
+  useEffect(() => {
+    if (paywallOpen || !rewardNotice) return;
+    setToast(rewardNotice);
+    clearRewardNotice();
+  }, [paywallOpen, rewardNotice, clearRewardNotice]);
+
   const handleClosePaywall = useCallback(() => {
     if (busySku) return;
     setPaywallOpen(false);
     clearNotice();
+    clearRewardNotice();
     // 결제를 마치지 않고 닫은 직후: 사용자가 앱으로 돌아오는 자연스러운 지점이라 전면 광고를 시도해요.
     // (3분 쿨다운, 앱 진입 직후·결제 진행 중에는 호출하지 않아요.)
     showInterstitialAd();
-  }, [busySku, clearNotice, showInterstitialAd]);
+  }, [busySku, clearNotice, clearRewardNotice, showInterstitialAd]);
 
   const streamlitUrl = useMemo(() => buildStreamlitUrl(deviceId, reloadToken || undefined), [deviceId, reloadToken]);
 
@@ -114,6 +141,14 @@ export function App() {
         notice={notice}
         onClose={handleClosePaywall}
         onSelect={purchase}
+        reward={{
+          visible: reward.visible,
+          available: reward.available,
+          remaining: reward.remaining,
+          busy: reward.busy,
+          notice: reward.notice,
+          onClaim: reward.claim,
+        }}
       />
 
       {toast ? (
