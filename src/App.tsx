@@ -5,6 +5,7 @@ import { PaywallSheet } from './components/PaywallSheet';
 import { StreamlitFrame } from './components/StreamlitFrame';
 import { useFullScreenAd } from './ads/useFullScreenAd';
 import { AD_GROUP_IDS } from './config/ads';
+import { trackEvent, triggerReviewOnce } from './analytics/tossGrowth';
 import { buildStreamlitUrl, PAYWALL_MESSAGE_TYPE, STREAMLIT_ORIGIN } from './config/app';
 import { useCreditPurchase } from './iap/useCreditPurchase';
 import { useRewardedCredit } from './rewards/useRewardedCredit';
@@ -27,6 +28,10 @@ export function App() {
   const handleGranted = useCallback(() => {
     setPaywallOpen(false);
     setReloadToken(Date.now());
+    // 핵심 지표: 유료 상담 크레딧이 실제로 충전된 것만 남겨요. (주문번호·결제금액은 보내지 않아요)
+    trackEvent('pet_action_completed', { action: 'iap_purchase' });
+    // 결제로 가치를 확인한 직후라, 세션에 한 번만 리뷰를 청해요. (시트는 이미 닫혔고 전면 광고는 이 지점에 없어요)
+    void triggerReviewOnce('pet_action_completed');
   }, []);
 
   const { busySku, notice, clearNotice, purchase } = useCreditPurchase({ deviceId, onGranted: handleGranted });
@@ -43,6 +48,9 @@ export function App() {
         ? `무료 상담 1회가 충전됐어요. (남은 ${balance}회)`
         : '무료 상담 1회가 충전됐어요.',
     );
+    // 핵심 지표: 광고를 끝까지 보고 보상을 받은 것만 남겨요.
+    trackEvent('pet_action_completed', { action: 'ad_reward' });
+    void triggerReviewOnce('pet_action_completed');
   }, []);
 
   const reward = useRewardedCredit({ deviceId, onGranted: handleRewardGranted });
