@@ -1,7 +1,7 @@
 # AI 수의사 (앱인토스 미니앱)
 
 반려동물 사진 두 장(옆모습·윗모습)으로 노화 건강 리포트를 만들어 주는 **AI 수의사**의 앱인토스 프론트엔드예요.
-분석 화면은 기존 Streamlit 앱을 iframe으로 그대로 띄우고, 그 위에 **인앱결제(크레딧 충전 3종)** 와 **인앱 광고(배너·전면)** 를 얹었어요.
+분석 화면은 기존 Streamlit 앱을 iframe으로 그대로 띄우고, 그 위에 **인앱결제(크레딧 충전 3종)** 와 **인앱 광고(배너·전면·리워드)** 를 얹었어요.
 
 - `appName`: `pet-longevity-ai`
 - Streamlit 앱: <https://pet-longevity-ai.streamlit.app/>
@@ -71,7 +71,7 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 | --- | --- | --- |
 | 배너(문자) 광고 1차 | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait.v2.live.a6b15f02348d46fd` |
 | 전면형1 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait.v2.live.5b7e9f15c0634bea` |
-| 리워드(보상형) | `VITE_TOSS_REWARDED_AD_GROUP_ID` | (비어 있음 — 콘솔 발급 뒤 넣어요) |
+| 리워드(보상형) | `VITE_TOSS_REWARDED_AD_GROUP_ID` | `ait.v2.live.dab73ac05fc34658` |
 
 - **배너**: 하단 고정, 폭 100%·높이 102px, SafeArea 바로 위. `1003`(재고 없음)·`1005`(제한 지면)·초기화 실패·10초 무응답이면 영역을 `display: none`으로 숨겨 빈 공간이 남지 않아요.
 - **전면형**: **페이월을 결제 없이 닫았을 때**만 시도해요. 앱 진입 직후·결제 진행 중에는 띄우지 않고, 최소 간격 3분(`INTERSTITIAL_COOLDOWN_MS`), `1005`를 받으면 그 세션에서는 다시 요청하지 않아요.
@@ -79,7 +79,7 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 - `TossAds`·`GoogleAdMob`·함수형 `loadFullScreenAd`/`showFullScreenAd`(deprecated)는 쓰지 않아요.
 
 실제 광고 그룹 ID를 발급받으면 `.env.local`에 환경변수를 넣고 다시 빌드하거나 `src/config/ads.ts` 기본값만 바꾸면 돼요.
-지금은 위 표의 live ID가 `src/config/ads.ts` 기본값으로 들어 있어요. 출시 번들에는 `ait-ad-test-*` 문자열이 없어요(테스트로 확인).
+지금은 위 표의 live ID 세 개(배너·전면형·리워드)가 모두 `src/config/ads.ts` 기본값으로 들어 있어요. 출시 번들에는 `ait-ad-test-*` 문자열이 없어요(빌드 뒤 `.ait` 안 문자열 확인 + 테스트).
 
 ## 리워드(보상형) 광고 — "광고 보고 무료 상담 1회 더 받기"
 
@@ -104,12 +104,14 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 5. `1005`(제한 지면)를 받으면 그 세션에서는 카드를 숨기고, `1003`(재고 없음)이면 20초 뒤 다시 시도해요.
    어떤 경우에도 분석·결제 흐름은 막지 않아요.
 
-### ⚠️ 지금 상태: 크레딧 서버에 `/reward`가 필요해요
+### ⚠️ 지금 상태: 리워드 ID는 들어갔고, 크레딧 서버에 `/reward`가 필요해요
 
-크레딧은 앱이 아니라 검증 서버가 관리해서, 서버가 지급해 주지 않으면 보상이 실제로 반영되지 않아요.
-현재 서버(`pet-longevity-verify.onrender.com`)에는 `/reward`가 **없어서**(`POST /reward` → 404),
+리워드 광고 그룹 ID(`ait.v2.live.dab73ac05fc34658`)는 코드에 반영돼 있어요.
+다만 크레딧은 앱이 아니라 검증 서버가 관리해서, 서버가 지급해 주지 않으면 보상이 실제로 반영되지 않아요.
+2026-12-14 13:1x 기준 서버(`pet-longevity-verify.onrender.com`)에는 `/reward`가 **아직 없어서**(`POST /reward` → 404),
 앱은 시작할 때 `/openapi.json`으로 지원 여부를 확인하고 **없으면 보상 카드를 숨겨요**.
 광고만 보고 아무것도 못 받는 일을 만들지 않기 위해서예요.
+(서버에 `/reward`가 배포되면 앱을 다시 빌드하지 않아도 카드가 자동으로 나타나요.)
 
 - 계약과 예시 코드: [`docs/reward-endpoint.md`](docs/reward-endpoint.md)
 - 서버에 `/reward`를 배포하면 앱을 다시 빌드하지 않아도 카드가 자동으로 나타나요.
@@ -157,13 +159,14 @@ webBundleDir: 'dist'
 
 ```bash
 npm run typecheck   # 통과
-npm test            # 54개 통과 (광고 그룹 ID·리워드 광고·보상 장부·지급 응답 해석·보상 흐름·페이월 보상 카드)
+npm test            # 55개 통과 (광고 그룹 ID·리워드 광고·보상 장부·지급 응답 해석·보상 흐름·페이월 보상 카드)
 npm run build       # vite build + ait build 통과
-# ● deploymentId: <빌드할 때마다 새로 발급>
+# ● deploymentId: 01a272c4-7f4f-7490-9a56-21b5da14ddaf
 # ◆ pet-longevity-ai.ait 생성
 ```
 
-`.ait` 내부(`sources/assets/*.js`)에서 확인: `ait.v2.live.a6b15f02348d46fd` 1회, `ait.v2.live.5b7e9f15c0634bea` 1회, `ait-ad-test` 0회.
+`.ait` 내부(`sources/assets/*.js`)에서 확인: `ait.v2.live.a6b15f02348d46fd` 1회, `ait.v2.live.5b7e9f15c0634bea` 1회, `ait.v2.live.dab73ac05fc34658` 1회, `ait-ad-test` 0회.
+출시용 번들은 `downloads/pet-longevity-ai.ait`로도 복사해 뒀어요. (리워드 live ID 포함)
 
 ## 출시 전에 확인할 것
 

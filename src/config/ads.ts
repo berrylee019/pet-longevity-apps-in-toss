@@ -4,7 +4,7 @@
  * - 앱인토스 콘솔에서 발급받은 실제(live) 광고 그룹 ID를 기본값으로 넣어 두었어요.
  *   배너(문자) 광고 1차: ait.v2.live.a6b15f02348d46fd
  *   전면형1: ait.v2.live.5b7e9f15c0634bea
- *   리워드: 콘솔에서 발급받은 뒤 `VITE_TOSS_REWARDED_AD_GROUP_ID`(또는 아래 기본값)에 넣어요.
+ *   리워드(보상형): ait.v2.live.dab73ac05fc34658
  * - 다른 지면·다른 앱 ID로 바꿔야 하면 아래 두 방법 중 하나만 하면 돼요.
  *   1) Vite 환경변수: .env.local 같은 파일에 VITE_TOSS_..._AD_GROUP_ID를 넣고 다시 빌드
  *   2) 이 파일의 기본값 문자열을 실제 ID로 교체
@@ -46,8 +46,8 @@ export interface AdGroupIds {
 const LIVE_AD_GROUP_IDS: AdGroupIds = {
   banner: 'ait.v2.live.a6b15f02348d46fd',
   interstitial: 'ait.v2.live.5b7e9f15c0634bea',
-  // 콘솔에서 리워드 광고 그룹을 만든 뒤 이 값을 채워요. (지금은 미발급 → 리워드 버튼 숨김)
-  rewarded: '',
+  // 콘솔에서 발급받은 리워드 광고 그룹 ID (비우면 리워드 카드를 숨겨요)
+  rewarded: 'ait.v2.live.dab73ac05fc34658',
 };
 
 /** 환경변수 → 광고 그룹 ID (순수 함수라 테스트에서 그대로 써요) */
