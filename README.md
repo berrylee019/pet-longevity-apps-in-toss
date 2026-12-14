@@ -167,6 +167,22 @@ npm run build       # vite build + ait build 통과
 `.ait` 내부(`sources/assets/*.js`)에서 확인: `ait.v2.live.a6b15f02348d46fd` 1회, `ait.v2.live.5b7e9f15c0634bea` 1회, `ait.v2.live.dab73ac05fc34658` 1회, `ait-ad-test` 0회.
 출시용 번들은 `downloads/pet-longevity-ai.ait`로도 복사해 뒀어요. (리워드 live ID 포함)
 
+## 빌드 결과 (2026-12-15 · 심사 반려 문구 수정)
+
+앱인토스 반려 사유: "문구가 잘리지 않게 화면·버튼 디자인을 개선해 주세요 — 상단 본문 제목에서 'AI 수의사 노화 건강 리포트'의 '트'가 다음 줄로 넘어가요."
+
+- 원인 위치는 이 껍데기 번들이 아니라 **Streamlit 본체 `berrylee019/Pet-Longevity-AI`의 `app.py`** 예요. `st.header("🐶 AI 수의사 노화 건강 리포트")`가 기본 h2(약 2.1rem)라 320px 폭에서 '리'까지 한 줄, '포트'가 다음 줄로 넘어갔어요.
+- 수정: 제목을 `class="pet-app-title"`인 h2로 바꾸고 `font-size: clamp(15px, 5.6vw, 26px)` + `white-space: nowrap`을 줘서 320·360·375·390·430px 어느 폭에서도 한 줄로 보이게 했어요(Streamlit Cloud가 main 푸시로 자동 재배포).
+- 이 저장소 코드는 바뀐 것이 없고, 콘솔 재검토 요청용으로 번들만 새로 뽑았어요.
+
+```bash
+npm test            # 71개 통과 (Node 22, 9개 파일)
+npm run build       # vite build + ait build 통과
+# ● deploymentId: 01a2764c-af72-7c4b-8e97-991aa2574b66
+```
+
+`.ait` 확인: `ait.v2.live.a6b15f02348d46fd`·`ait.v2.live.5b7e9f15c0634bea`·`ait.v2.live.dab73ac05fc34658` 각 1회, `ait-ad-test` 0회. 출시용 번들은 `downloads/pet-longevity-ai.ait`에 덮어썼어요.
+
 ## 출시 전에 확인할 것
 
 1. **실제 결제 테스트** — 테스트 ID/콘솔 상품으로 토스 앱에서 1회 결제해 `processProductGrant` → `/verify-order` → 크레딧 반영까지 확인해야 해요. `/verify-order`의 성공 응답 형식은 실제 결제 전에는 확정할 수 없어 `granted: true` 또는 성공 `status`로 판정하도록 방어적으로 구현했어요.
