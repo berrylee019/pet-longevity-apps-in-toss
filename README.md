@@ -5,7 +5,7 @@
 
 - `appName`: `pet-longevity-ai`
 - Streamlit 앱: <https://pet-longevity-ai.streamlit.app/>
-- 크레딧·결제 검증 서버: <https://pet-longevity-verify.onrender.com>
+- 크레딧·결제 검증 서버: <https://pet-longevity-verify-server.onrender.com>
 - SDK: `@apps-in-toss/web-framework` `^3.13.0` (React 18 + Vite 6 + TypeScript)
 
 ## 화면 구성
@@ -104,14 +104,13 @@ npm run build         # vite build && ait build → pet-longevity-ai.ait
 5. `1005`(제한 지면)를 받으면 그 세션에서는 카드를 숨기고, `1003`(재고 없음)이면 20초 뒤 다시 시도해요.
    어떤 경우에도 분석·결제 흐름은 막지 않아요.
 
-### ⚠️ 지금 상태: 리워드 ID는 들어갔고, 크레딧 서버에 `/reward`가 필요해요
+### ✅ 지금 상태: 리워드 ID와 서버 `/reward` 모두 들어갔어요
 
 리워드 광고 그룹 ID(`ait.v2.live.dab73ac05fc34658`)는 코드에 반영돼 있어요.
-다만 크레딧은 앱이 아니라 검증 서버가 관리해서, 서버가 지급해 주지 않으면 보상이 실제로 반영되지 않아요.
-2026-12-14 13:1x 기준 서버(`pet-longevity-verify.onrender.com`)에는 `/reward`가 **아직 없어서**(`POST /reward` → 404),
-앱은 시작할 때 `/openapi.json`으로 지원 여부를 확인하고 **없으면 보상 카드를 숨겨요**.
+크레딧은 앱이 아니라 검증 서버가 관리해서, 서버가 지급해 주어야 보상이 실제로 반영돼요.
+2026-12-14 새 서버(`pet-longevity-verify-server.onrender.com`)에 `/reward`가 배포돼 있고,
+앱은 시작할 때 `/openapi.json`으로 지원 여부를 확인해 **있으면 보상 카드를 보여 주고, 없으면 숨겨요**.
 광고만 보고 아무것도 못 받는 일을 만들지 않기 위해서예요.
-(서버에 `/reward`가 배포되면 앱을 다시 빌드하지 않아도 카드가 자동으로 나타나요.)
 
 - 계약과 예시 코드: [`docs/reward-endpoint.md`](docs/reward-endpoint.md)
 - 서버에 `/reward`를 배포하면 앱을 다시 빌드하지 않아도 카드가 자동으로 나타나요.

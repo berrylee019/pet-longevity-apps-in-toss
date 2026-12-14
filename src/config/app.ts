@@ -16,7 +16,7 @@ export const STREAMLIT_BASE_URL = 'https://pet-longevity-ai.streamlit.app/';
 export const STREAMLIT_ORIGIN = 'https://pet-longevity-ai.streamlit.app';
 
 /** 크레딧·결제 검증 서버 주소 */
-export const VERIFY_SERVER_URL = 'https://pet-longevity-verify.onrender.com';
+export const VERIFY_SERVER_URL = 'https://pet-longevity-verify-server.onrender.com';
 
 /** 기기 식별자를 보관하는 localStorage 키 */
 export const DEVICE_ID_STORAGE_KEY = 'pet-longevity-ai.device-id';

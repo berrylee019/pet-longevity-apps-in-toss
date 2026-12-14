@@ -3,11 +3,11 @@
 앱인토스 리워드 광고는 **광고 그룹 ID만 리워드형이면** 같은 SDK(`Ads.loadFullScreenAd` → `Ads.showFullScreenAd`)로 뜨고,
 사용자가 광고를 끝까지 봤을 때만 `userEarnedReward` 이벤트가 한 번 더 와요. **보상은 이 이벤트에서만 지급**해요.
 
-이 앱의 "무료 상담 1회"는 앱이 아니라 **크레딧 서버(`https://pet-longevity-verify.onrender.com`)의 잔액**이라,
+이 앱의 "무료 상담 1회"는 앱이 아니라 **크레딧 서버(`https://pet-longevity-verify-server.onrender.com`)의 잔액**이라,
 보상도 서버가 크레딧을 올려 줘야 실제로 반영돼요. (Streamlit은 분석 직전 `GET /credits/{device_id}`로 잔액을 다시 읽어요.)
 
-지금 이 서버에는 `/credits/{device_id}`, `/consume`, `/verify-order`, `/admin/set-credits`만 있고 **`/reward`는 없어요.**
-(`GET /openapi.json`으로 확인. `POST /reward` → 404)
+지금 이 서버에는 `/credits/{device_id}`, `/consume`, `/verify-order`, `/reward`, `/admin/set-credits`가 있어요.
+(`GET /openapi.json`으로 확인. 2026-12-14 새 서버 배포 기준)
 
 ## 서버에 추가해야 하는 엔드포인트
 
