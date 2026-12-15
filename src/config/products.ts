@@ -8,7 +8,7 @@
 export interface CreditProduct {
   /** 앱인토스 콘솔에 등록된 SKU */
   sku: string;
-  /** 충전되는 분석 횟수 */
+  /** 충전되는 상담 횟수 */
   credits: number;
   /** 화면에 보여 줄 이름 */
   title: string;

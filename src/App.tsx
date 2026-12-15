@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SafeArea } from '@apps-in-toss/web-framework';
 import { AdBanner } from './components/AdBanner';
+import { HomeScreenShareCard } from './components/HomeScreenShareCard';
 import { PaywallSheet } from './components/PaywallSheet';
 import { StreamlitFrame } from './components/StreamlitFrame';
 import { useFullScreenAd } from './ads/useFullScreenAd';
@@ -140,6 +141,8 @@ export function App() {
       </main>
 
       <div className="bottom-area" style={{ paddingBottom: bottomInset }}>
+        {/* 홈 화면 추가·공유 안내: 상담 화면을 가리지 않게 한 줄로 시작하는 카드예요. (자동 팝업 아님) */}
+        <HomeScreenShareCard compact />
         <AdBanner />
       </div>
 

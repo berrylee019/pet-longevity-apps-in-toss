@@ -52,7 +52,7 @@ describe('페이월 광고 보상 카드', () => {
     expect(card).not.toBeNull();
     expect(card!.textContent).toContain('광고 안내');
     expect(card!.textContent).toContain('광고 보고 무료 상담 1회 더 받기');
-    expect(card!.textContent).toContain('짧은 광고를 끝까지 보면 분석 1회가 추가돼요.');
+    expect(card!.textContent).toContain('짧은 광고를 끝까지 보면 상담 1회가 추가돼요.');
     expect(card!.textContent).toContain('오늘 3회 가능');
 
     const button = findButton('광고 보고 1회 받기');

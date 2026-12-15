@@ -47,9 +47,9 @@ export function PaywallSheet({ open, busySku, notice, onClose, onSelect, reward 
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="paywall-title" onClick={(event) => event.stopPropagation()}>
         <div className="sheet-grip" aria-hidden="true" />
         <h2 className="sheet-title" id="paywall-title">
-          무료 분석을 모두 사용했어요
+          무료 상담을 모두 사용했어요
         </h2>
-        <p className="sheet-desc">분석 횟수를 충전하고 계속 이용하시겠어요?</p>
+        <p className="sheet-desc">상담 횟수를 충전하고 계속 이용하시겠어요?</p>
 
         {notice ? <div className="sheet-notice">{notice}</div> : null}
 
@@ -62,7 +62,7 @@ export function PaywallSheet({ open, busySku, notice, onClose, onSelect, reward 
               </span>
             </p>
             <p className="reward-desc">
-              짧은 광고를 끝까지 보면 분석 1회가 추가돼요. (오늘 {reward.remaining}회 가능)
+              짧은 광고를 끝까지 보면 상담 1회가 추가돼요. (오늘 {reward.remaining}회 가능)
             </p>
             {reward.notice ? (
               <p className="reward-notice" role="status" aria-live="polite">
@@ -107,7 +107,7 @@ export function PaywallSheet({ open, busySku, notice, onClose, onSelect, reward 
         <p className="sheet-footnote">
           결제는 토스 앱에서 안전하게 진행돼요.
           <br />
-          충전한 분석 횟수는 이 기기에 저장돼요.
+          충전한 상담 횟수는 이 기기에 저장돼요.
         </p>
 
         {/*
