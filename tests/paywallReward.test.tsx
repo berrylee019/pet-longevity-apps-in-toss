@@ -64,10 +64,18 @@ describe('페이월 광고 보상 카드', () => {
     expect(description.compareDocumentPosition(button!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('광고를 띄울 수 없는 상태면 버튼을 잠가요', () => {
+  it('광고를 띄울 수 없으면(1005 광고 제한) 카드 자체를 숨겨요', () => {
     render({ ...baseReward, available: false });
-    const button = findButton('광고 보고 1회 받기');
-    expect(button!.disabled).toBe(true);
+
+    // 누를 수 없는 회색 버튼을 남기지 않고 카드를 통째로 숨겨요.
+    expect(container.querySelector('.reward-card')).toBeNull();
+    expect(findButton('광고 보고 1회 받기')).toBeUndefined();
+
+    // 충전 상품과 전면 광고 사전 안내는 그대로 남아요.
+    expect(container.textContent).toContain('5회 이용권');
+    expect(container.querySelector('.sheet-ad-notice')?.textContent).toContain(
+      '결제 없이 닫으면 짧은 광고가 표시될 수 있어요.',
+    );
   });
 
   it('광고 확인 중에는 진행 문구를 보여 주고 다시 누를 수 없어요', () => {

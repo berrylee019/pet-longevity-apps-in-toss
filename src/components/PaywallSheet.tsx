@@ -27,8 +27,9 @@ interface PaywallSheetProps {
  * 크레딧 소진 시 띄우는 결제 바텀시트예요.
  * Streamlit 앱이 `SHOW_PAYWALL` 메시지를 보내면 App이 이 시트를 열어요.
  *
- * - 맨 위에 "광고 보고 무료 상담 1회 더 받기" 카드를 둬요. 광고를 끝까지 봐야 보상이 지급되고,
- *   사용자가 광고를 보기 전에 무엇을 받는지 알 수 있게 문구로 먼저 알려 줘요.
+ * - 맨 위에 "광고 보고 무료 상담 1회 더 받기" 카드를 둬요.
+ *   사용자가 광고를 보기 전에 무엇을 받는지 알 수 있게 문구로 먼저 알려 주고, 광고를 끝까지 봐야 보상이 지급돼요.
+ *   광고를 띄울 수 없는 상태(1005 광고 제한 등)면 카드를 숨겨요. (누를 수 없는 회색 버튼 금지)
  * - 아래쪽 [광고 안내]는 결제 없이 닫을 때 나가는 전면 광고 안내예요. (심사 요구 사항)
  */
 export function PaywallSheet({ open, busySku, notice, onClose, onSelect, reward }: PaywallSheetProps) {
@@ -53,7 +54,12 @@ export function PaywallSheet({ open, busySku, notice, onClose, onSelect, reward 
 
         {notice ? <div className="sheet-notice">{notice}</div> : null}
 
-        {reward.visible ? (
+        {/*
+         * 광고 보상 카드는 "지금 누를 수 있을 때"만 보여 줘요.
+         * 1005(광고 제한)처럼 광고를 띄울 수 없는 상태에서는 카드 자체를 숨겨요. (앱인토스 1005 안내)
+         * 광고를 보거나 보상 확인 중일 때(busy)만 버튼이 잠긴 채로 남아요.
+         */}
+        {reward.visible && (reward.available || reward.busy) ? (
           <section className="reward-card" aria-labelledby="reward-title">
             <p className="reward-head">
               <span className="sheet-ad-badge">광고 안내</span>

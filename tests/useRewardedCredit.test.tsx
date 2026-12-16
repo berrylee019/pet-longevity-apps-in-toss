@@ -15,14 +15,22 @@ import { createRoot, type Root } from 'react-dom/client';
 type ShowEvent = { type: string; data?: { unitType?: string; unitAmount?: number } };
 let showEvents: ShowEvent[] = [];
 let showError: unknown = null;
+/** 광고 미리 불러오기(load)에서 SDK가 돌려줄 에러 (1005 등) */
+let loadError: unknown = null;
 
 vi.mock('@apps-in-toss/web-framework', () => {
   const supported = () => true;
   return {
     Ads: {
       loadFullScreenAd: Object.assign(
-        (params: { onEvent: (event: { type: string }) => void }) => {
-          setTimeout(() => params.onEvent({ type: 'loaded' }), 0);
+        (params: { onEvent: (event: { type: string }) => void; onError: (error: unknown) => void }) => {
+          setTimeout(() => {
+            if (loadError) {
+              params.onError(loadError);
+              return;
+            }
+            params.onEvent({ type: 'loaded' });
+          }, 0);
           return () => {};
         },
         { isSupported: supported },
@@ -87,6 +95,7 @@ beforeEach(() => {
   window.localStorage.clear();
   showEvents = [];
   showError = null;
+  loadError = null;
   latest = null;
 });
 
@@ -181,5 +190,36 @@ describe('광고 보상 → 크레딧 지급', () => {
 
     expect(onGranted).not.toHaveBeenCalled();
     expect(latest?.notice).toContain('확인');
+  });
+});
+
+describe('광고를 띄울 수 없을 때 (1005 광고 제한)', () => {
+  it('광고를 미리 불러오다 1005를 받으면 보상 카드를 숨겨요', async () => {
+    loadError = { code: 1005 };
+    await renderHarness(vi.fn());
+    await settle();
+
+    // 누를 수 없는 회색 버튼을 남기지 않고, 카드 자체를 숨겨요. (앱인토스 1005 안내)
+    expect(latest?.available).toBe(false);
+    expect(latest?.visible).toBe(false);
+  });
+
+  it('광고를 띄우는 순간 1005를 받으면 보상 카드를 숨기고 보상을 지급하지 않아요', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const onGranted = vi.fn();
+
+    await renderHarness(onGranted);
+    expect(latest?.visible).toBe(true);
+
+    showEvents = [];
+    showError = { code: 1005 };
+    clickClaim();
+    await settle();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onGranted).not.toHaveBeenCalled();
+    expect(latest?.available).toBe(false);
+    expect(latest?.visible).toBe(false);
   });
 });

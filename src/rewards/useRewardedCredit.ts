@@ -95,18 +95,20 @@ export function useRewardedCredit({
 
   const remaining = remainingRewards(ledger, dailyLimit);
 
-  const available =
-    configured &&
-    !busy &&
-    remaining > 0 &&
-    adAvailable &&
-    (testBuild || serverSupported === true);
+  /** 보상 카드를 띄울 수 있는 기본 조건 (광고 설정·남은 횟수·지급 서버) */
+  const rewardReady = configured && remaining > 0 && (testBuild || serverSupported === true);
 
   /**
-   * 보상 카드를 아예 보여 줄 수 있는지.
-   * 크레딧 서버에 `/reward`가 없으면(지급 불가) 버튼을 숨겨요. 광고만 보고 아무것도 못 받는 일을 막아요.
+   * 보상 카드를 보여 줄지.
+   *
+   * - 크레딧 서버에 `/reward`가 없으면(지급 불가) 카드를 숨겨요. 광고만 보고 아무것도 못 받는 일을 막아요.
+   * - 리워드 광고를 띄울 수 없을 때(에러 1005 광고 제한·미지원 기기·재고 없음 재시도 대기)도 카드 자체를 숨겨요.
+   *   앱인토스 1005 안내("광고 버튼을 숨겨 주세요")에 맞춰, 눌러도 아무 일이 없는 회색 버튼을 남기지 않아요.
+   *   (`busy`는 여기 넣지 않아요 — 광고를 보는 동안 카드가 사라지면 안 되니까요.)
    */
-  const visible = configured && remaining > 0 && (testBuild || serverSupported === true);
+  const visible = rewardReady && adAvailable;
+
+  const available = visible && !busy;
 
   /** 지급이 확인된 보상을 장부에 반영하고 화면을 새로 고쳐요. */
   const applyGranted = useCallback(
